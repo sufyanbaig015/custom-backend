@@ -1,11 +1,15 @@
 import { middleware } from "./middleware.ts";
 import express  from "express";
+const cors = require('cors');
+
 import {prisma} from "./lib/prisma.ts"
 const app = express();
+app.use(cors({ origin: 'http://localhost:5173' }));
+
 app.listen(8080, () => {
   console.log("app is listening at port 8080");
 });
-
+app.use(express.json())
 app.get("/", middleware, (req, res) => {
   res.send("Welcome");
 });
@@ -13,6 +17,10 @@ app.get("/", middleware, (req, res) => {
 app.get("/Sufyan", middleware, (req, res) => {
   res.send({ Message: "My name is sufyan" });
 });
+
+app.get("techlio", middleware, (req,res)=>{
+  
+})
 
 app.get("/keepcodein-career", middleware, (req, res) => {
   res.send({ Message: "This is keepcodein career page" });
@@ -25,9 +33,8 @@ app.get("/contact", middleware, (req, res) => {
 });
 // let users = [];
 
-app.post("/user", async (req, res) => {
-  
-    const user = await prisma.user.create({
+const createUser = async (req: any, res: any) => {
+  const user = await prisma.user.create({
     data: {
       name: req.body.name,
       email: req.body.email,
@@ -38,8 +45,11 @@ app.post("/user", async (req, res) => {
     message: "User created",
     user,
   });
-});
+}
 
-// app.get("/users", (req, res) => {
-//   res.json(users);
-// });
+app.post("/user", createUser);
+
+app.get("/users", async (req, res) => {
+  const users = await prisma.user.findMany()
+  res.json(users);
+});
